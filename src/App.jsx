@@ -164,18 +164,19 @@ function NavBtn({ icon, label, active, onClick }) {
 
 function KasirView(props) {
   const { activeCat, setActiveCat, search, setSearch, filteredMenu, openAddonPicker, cart, changeQty, removeItem, clearCart, total, itemCount, checkout } = props;
+  const [cartOpen, setCartOpen] = useState(false);
   return (
-    <div className="flex-1 flex min-w-0">
-      <div className="flex-1 min-w-0 flex flex-col p-5 md:p-8">
+    <div className="flex-1 flex flex-col md:flex-row min-w-0 min-h-screen md:min-h-0">
+      <div className="flex-1 min-w-0 flex flex-col p-4 md:p-8 pb-24 md:pb-8">
         <header className="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div>
-            <h1 className="font-display text-3xl md:text-4xl font-bold">Uncle Hwa</h1>
-            <p className="text-[#4B2E2B]/70 text-sm">Kasir · pilih menu untuk mulai transaksi</p>
+            <h1 className="font-display text-2xl md:text-4xl font-bold">Uncle Hwa</h1>
+            <p className="text-[#4B2E2B]/70 text-xs md:text-sm">Kasir · pilih menu untuk mulai transaksi</p>
           </div>
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#4B2E2B]/50" />
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari menu..."
-              className="pl-9 pr-3 py-2 rounded-full bg-white border border-[#C89F73]/40 text-sm outline-none focus:border-[#4B2E2B] w-56" />
+              className="pl-9 pr-3 py-2 rounded-full bg-white border border-[#C89F73]/40 text-sm outline-none focus:border-[#4B2E2B] w-full sm:w-56" />
           </div>
         </header>
         {!search && (
@@ -203,16 +204,48 @@ function KasirView(props) {
           ))}
         </div>
       </div>
-      <div className="w-[340px] shrink-0 bg-white border-l border-[#C89F73]/30 flex flex-col p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display font-bold text-lg">Keranjang</h2>
-          {cart.length > 0 && (
-            <button onClick={clearCart} className="text-xs text-[#4B2E2B]/50 hover:text-red-600 flex items-center gap-1">
-              <Trash2 size={13} /> Kosongkan
-            </button>
-          )}
+
+      {/* Tombol keranjang mengambang, khusus mobile */}
+      <button
+        onClick={() => setCartOpen(true)}
+        className="md:hidden fixed bottom-4 left-4 right-4 z-30 bg-[#1A1613] text-[#F7F1E6] rounded-full py-3.5 px-5 flex items-center justify-between shadow-lg"
+      >
+        <span className="flex items-center gap-2 text-sm font-medium">
+          <Coffee size={16} /> {itemCount} item
+        </span>
+        <span className="font-display font-bold">{rupiah(total)}</span>
+      </button>
+
+      {/* Overlay keranjang untuk mobile */}
+      {cartOpen && (
+        <div className="md:hidden fixed inset-0 bg-black/40 z-40" onClick={() => setCartOpen(false)}>
+          <div onClick={(e) => e.stopPropagation()} className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl max-h-[85vh] flex flex-col p-5">
+            <div className="w-10 h-1 bg-[#C89F73]/40 rounded-full mx-auto mb-4" />
+            <CartPanel cart={cart} changeQty={changeQty} removeItem={removeItem} clearCart={clearCart} total={total} itemCount={itemCount} checkout={() => { setCartOpen(false); checkout(); }} />
+          </div>
         </div>
-        <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+      )}
+
+      {/* Panel keranjang tetap di sisi kanan, khusus desktop */}
+      <div className="hidden md:flex w-[340px] shrink-0 bg-white border-l border-[#C89F73]/30 flex-col p-5">
+        <CartPanel cart={cart} changeQty={changeQty} removeItem={removeItem} clearCart={clearCart} total={total} itemCount={itemCount} checkout={checkout} />
+      </div>
+    </div>
+  );
+}
+
+function CartPanel({ cart, changeQty, removeItem, clearCart, total, itemCount, checkout }) {
+  return (
+    <>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="font-display font-bold text-lg">Keranjang</h2>
+        {cart.length > 0 && (
+          <button onClick={clearCart} className="text-xs text-[#4B2E2B]/50 hover:text-red-600 flex items-center gap-1">
+            <Trash2 size={13} /> Kosongkan
+          </button>
+        )}
+      </div>
+      <div className="flex-1 overflow-y-auto space-y-3 pr-1">
           {cart.length === 0 && (
             <div className="h-full flex flex-col items-center justify-center text-center text-[#4B2E2B]/40 gap-2 py-10">
               <Coffee size={32} />
@@ -254,8 +287,7 @@ function KasirView(props) {
             Bayar
           </button>
         </div>
-      </div>
-    </div>
+    </>
   );
 }
 
